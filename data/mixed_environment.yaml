@@ -1,0 +1,79 @@
+# Mixed synthetic environment (YAML format, to show the scanner reads YAML too).
+# A realistic middle ground: most controls are in place, but a few gaps remain.
+# All names, IPs and accounts are invented.
+name: mixed-environment
+description: >-
+  Synthetic lab environment that is mostly hardened, with a few real gaps:
+  one public bucket, one unencrypted bucket and database, RDP open to the
+  internet, one user without MFA, and a password policy that is too short.
+  All names, IPs and accounts are invented.
+
+buckets:
+  - name: app-data
+    public_access: false
+    encryption_enabled: true
+    versioning_enabled: true
+  - name: temp-uploads
+    public_access: true
+    encryption_enabled: true
+    versioning_enabled: true
+  - name: archive
+    public_access: false
+    encryption_enabled: false
+    versioning_enabled: false
+
+security_groups:
+  - name: web-sg
+    rules:
+      - protocol: tcp
+        port_range: "80"
+        source: 0.0.0.0/0
+      - protocol: tcp
+        port_range: "443"
+        source: 0.0.0.0/0
+      - protocol: tcp
+        port_range: "3389"
+        source: 0.0.0.0/0
+  - name: internal-sg
+    rules:
+      - protocol: tcp
+        port_range: "8080"
+        source: 10.0.0.0/16
+
+databases:
+  - name: app-db
+    engine: postgres
+    publicly_accessible: false
+    encryption_enabled: true
+  - name: reporting-db
+    engine: mysql
+    publicly_accessible: false
+    encryption_enabled: false
+
+iam_users:
+  - name: alice
+    mfa_enabled: true
+    access_key_age_days: 45
+  - name: bob
+    mfa_enabled: false
+    access_key_age_days: 30
+
+iam_policies:
+  - name: Developer
+    actions:
+      - s3:GetObject
+      - s3:PutObject
+    resources:
+      - arn:aws:s3:::app-data/*
+
+logging:
+  cloudtrail_enabled: true
+  log_retention_days: 90
+
+password_policy:
+  minimum_length: 12
+  require_uppercase: true
+  require_lowercase: true
+  require_numbers: true
+  require_symbols: false
+  max_age_days: 90

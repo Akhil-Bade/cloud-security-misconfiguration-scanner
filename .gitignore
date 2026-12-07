@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Test / coverage artefacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated reports (regenerate with the scanner; samples stay in data/)
+reports/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
